@@ -1,0 +1,20 @@
+{
+  "name": "catuscio",
+  "interface": {
+    "displayName": "catuscio"
+  },
+  "plugins": [
+    {
+      "name": "catuscio-mode",
+      "source": {
+        "source": "local",
+        "path": "./catuscio-mode/codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

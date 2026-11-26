@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "catuscio-mode",
+  "version": "0.15.48-build.h23ee4510",
+  "description": "pstack 0.15.48 by Lauren Tan, with custom skills. if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
+  "author": {
+    "name": "catuscio"
+  },
+  "homepage": "https://github.com/catuscio/catuscio-mode",
+  "repository": "https://github.com/catuscio/catuscio-mode",
+  "license": "MIT",
+  "keywords": [
+    "pstack",
+    "poteto-mode",
+    "workflow",
+    "principles",
+    "agent-style",
+    "subagents",
+    "unslop"
+  ]
+}

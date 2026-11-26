@@ -1,0 +1,16 @@
+{
+  "name": "catuscio",
+  "owner": {
+    "name": "catuscio"
+  },
+  "metadata": {
+    "description": "pstack 0.15.48 by Lauren Tan, with custom skills, for Claude Code and Codex."
+  },
+  "plugins": [
+    {
+      "name": "catuscio-mode",
+      "source": "./catuscio-mode/claude-code",
+      "description": "pstack 0.15.48 by Lauren Tan, with custom skills, for Claude Code and Codex."
+    }
+  ]
+}
