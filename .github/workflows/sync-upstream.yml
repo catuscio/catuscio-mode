@@ -1,0 +1,46 @@
+name: Sync pstack
+
+# Copies pstack/ from cursor/plugins, rebuilds catuscio-mode, and pushes when every check passes.
+# It runs once a day, and after a push that changes custom/ or scripts/ so the built trees never fall behind.
+# A failed run leaves main as it was. Fix the cause, then rerun this workflow or run scripts/sync-upstream.sh by hand.
+
+on:
+  schedule:
+    - cron: "23 20 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "custom/**"
+      - "scripts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-pstack
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      # The build and the tests run upstream's files, so they get no credentials. Only the push step holds the token.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Copy pstack, rebuild, and check
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          sh scripts/sync-upstream.sh
+
+      - name: Push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
