@@ -4,13 +4,13 @@
     "name": "catuscio"
   },
   "metadata": {
-    "description": "pstack 0.15.49 by Lauren Tan, with custom skills, for Claude Code and Codex."
+    "description": "pstack 0.15.50 by Lauren Tan, with custom skills, for Claude Code and Codex."
   },
   "plugins": [
     {
       "name": "catuscio-mode",
       "source": "./catuscio-mode/claude-code",
-      "description": "pstack 0.15.49 by Lauren Tan, with custom skills, for Claude Code and Codex."
+      "description": "pstack 0.15.50 by Lauren Tan, with custom skills, for Claude Code and Codex."
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "catuscio-mode",
-  "version": "0.15.49-build.h2c581188",
-  "description": "pstack 0.15.49 by Lauren Tan, with custom skills. if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
+  "version": "0.15.50-build.h8f25efb8",
+  "description": "pstack 0.15.50 by Lauren Tan, with custom skills. if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
   "author": {
     "name": "catuscio"
   },
