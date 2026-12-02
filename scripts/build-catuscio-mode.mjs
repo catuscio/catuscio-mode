@@ -17,6 +17,8 @@ const CUSTOM = join(ROOT, "custom");
 const OUT = join(ROOT, "catuscio-mode");
 const GENERATOR = join(ROOT, "scripts", "generate-catuscio-trees.mjs");
 const OVERRIDES = "overrides.json";
+const APPENDIX = "appendix";
+const APPENDIX_INDEX = "appendix.json";
 const MARKETPLACE = "catuscio";
 const REPOSITORY = "catuscio/catuscio-mode";
 const COMMAND = "node scripts/build-catuscio-mode.mjs";
@@ -49,8 +51,23 @@ const json = (value) => JSON.stringify(value, null, 2) + "\n";
 // A custom file that shares a path with a pstack file replaces it in the build. Each such override is recorded with the hash of the pstack file it replaced, so an upstream change to that file stops the build instead of being lost.
 const upstream = JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8"));
 const overrides = existsSync(join(CUSTOM, OVERRIDES)) ? JSON.parse(readFileSync(join(CUSTOM, OVERRIDES), "utf8")) : {};
-const custom = walk(CUSTOM).map((path) => relative(CUSTOM, path)).filter((path) => path !== OVERRIDES).sort();
+const custom = walk(CUSTOM).map((path) => relative(CUSTOM, path))
+  .filter((path) => path !== OVERRIDES && path !== APPENDIX_INDEX && !path.startsWith(`${APPENDIX}/`)).sort();
 const problems = [];
+// A file under custom/appendix/ is added to the end of the pstack file at the same path, so upstream can keep changing that file without stopping the build.
+// custom/appendix.json names, for each appended file, the text the pstack file must still contain for the addition to make sense. When upstream drops that text, the build stops.
+const appendix = existsSync(join(CUSTOM, APPENDIX_INDEX)) ? JSON.parse(readFileSync(join(CUSTOM, APPENDIX_INDEX), "utf8")) : {};
+const appended = existsSync(join(CUSTOM, APPENDIX)) ? walk(join(CUSTOM, APPENDIX)).map((path) => relative(join(CUSTOM, APPENDIX), path)).sort() : [];
+for (const path of appended) {
+  if (!existsSync(join(PSTACK, path))) problems.push(`custom/${APPENDIX}/${path} adds to pstack/${path}, which does not exist`);
+  else if (!appendix[path]) problems.push(`custom/${APPENDIX}/${path} has no entry in custom/${APPENDIX_INDEX}. Record the text of pstack/${path} that it depends on`);
+  else for (const anchor of appendix[path]) {
+    if (!readFileSync(join(PSTACK, path), "utf8").includes(anchor)) problems.push(`pstack/${path} no longer contains "${anchor}", which custom/${APPENDIX}/${path} depends on. Check the addition against the upstream change, then update custom/${APPENDIX_INDEX}`);
+  }
+}
+for (const path of Object.keys(appendix)) {
+  if (!appended.includes(path)) problems.push(`custom/${APPENDIX_INDEX} lists ${path}, but custom/${APPENDIX}/${path} does not exist`);
+}
 for (const path of custom) {
   if (!existsSync(join(PSTACK, path))) continue;
   const current = sha256(readFileSync(join(PSTACK, path)));
@@ -74,6 +91,10 @@ cpSync(PSTACK, source, { recursive: true });
 for (const path of custom) {
   mkdirSync(dirname(join(source, path)), { recursive: true });
   cpSync(join(CUSTOM, path), join(source, path));
+}
+for (const path of appended) {
+  const base = readFileSync(join(source, path), "utf8");
+  writeFileSync(join(source, path), `${base.replace(/\n*$/, "\n")}\n${readFileSync(join(CUSTOM, APPENDIX, path), "utf8")}`);
 }
 // A host updates a plugin only when its version changes. Upstream can change a skill without a new version, so the version here carries a hash of everything the build reads: the merged source and the two build scripts.
 const digest = createHash("sha256");
