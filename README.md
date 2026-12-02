@@ -40,6 +40,7 @@ Run `setup-pstack` once to choose a model for each role. Then start each task wi
 - **One plugin name.** The plugin is `catuscio-mode` on both hosts, so every command takes that prefix.
 - **Cursor-only steps are skipped.** Cursor Automations, Bugbot, and cloud agents have no equivalent. A step that needs one prints a one-line notice and the run continues.
 - **Custom skills.** `go` starts a task. `cross-seat` gives one review seat to the other vendor's CLI and stays off until you turn it on.
+- **Statechart renderer.** `statechart` gets `scripts/catuscio-render.mjs`, which renders each chart to an SVG, a one-page light PDF, and a light PNG, and opens it in Preview or a cmux browser split. A section added to the end of its `SKILL.md` tells the agent to use it.
 - **One fix to the Claude Code tree.** The `poteto-agent` file names `model: opus` in place of a Cursor model slug that Claude Code cannot run ([cursor/plugins#1270](https://github.com/cursor/plugins/issues/1270)).
 
 ## Layout
@@ -47,7 +48,7 @@ Run `setup-pstack` once to choose a model for each role. Then start each task wi
 | Path | What it is | Edit it? |
 | --- | --- | --- |
 | `pstack/` | A copy of upstream pstack. `upstream.json` names the commit it came from | No |
-| `custom/` | Custom skills, the Codex adapter, and overrides | Yes |
+| `custom/` | Custom skills, the Codex adapter, overrides, and additions to pstack files | Yes |
 | `catuscio-mode/` | The build output: `claude-code/` and `codex/` | No, it is generated |
 | `scripts/build-catuscio-mode.mjs` | The build | |
 | `scripts/generate-catuscio-trees.mjs` | A copy of upstream's tree generator that also renders Codex | |
@@ -59,6 +60,10 @@ Run `setup-pstack` once to choose a model for each role. Then start each task wi
 2. For a skill that should run only from a command, set `disable-model-invocation: true` in the frontmatter. The build writes the Codex sidecar.
 3. Commit and push. A workflow rebuilds `catuscio-mode/` and commits the result. To build locally first, run `node scripts/build-catuscio-mode.mjs`.
 
+To add a file to a pstack skill, put it at the same path under `custom/`, as `custom/skills/statechart/scripts/catuscio-render.mjs`. A path that pstack does not have needs no record. If upstream later adds a file at that path, the build stops.
+
+To add text to the end of a pstack file, put the text at the same path under `custom/appendix/`, and list in `custom/appendix.json` the text of the pstack file that your addition depends on. Upstream can keep changing the rest of the file. The build stops only when that text is gone, so you can check the addition against the change. Prefer this to an override for a file that upstream changes often.
+
 To change a pstack file, put your version at the same path under `custom/` and record it in `custom/overrides.json` with the hash that the build prints. The build stops when upstream later changes that file, so the change is not lost.
 
 ## Updates
@@ -66,6 +71,7 @@ To change a pstack file, put your version at the same path under `custom/` and r
 A [workflow](.github/workflows/sync-upstream.yml) copies `pstack/` from cursor/plugins once a day, rebuilds, runs the checks, and pushes. It stops without pushing when:
 
 - upstream changed a file that `custom/` overrides,
+- upstream removed text that a `custom/appendix/` file depends on,
 - upstream changed its generator in a way the copy here lacks, or
 - a pstack skill uses a Cursor name that the Codex adapter has no row for.
 
